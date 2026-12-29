@@ -6,15 +6,18 @@ partial class Kitty {
     static readonly Bitmap coffee=LoadSheet("sip.png"), fans=LoadSheet("cooling.png");
     static readonly int[] cupX={174,476,778,1080};
     static readonly int[] cupY={155,470,785,1101};
-    static readonly int[] drink={0,0,0,1,2,3,4,5,6,7,8,9,10,11,11,11,12,10,9,8,13,13,14,14,15,15,14,1,0};
-    static int Sip(int tick,bool sleepy){
-        int t=tick%46;
-        if(sleepy && (t<7 || t>23))return 14;
-        return t<drink.Length?drink[t]:0;
+    // Hold at the lip, then lower the cup through the matching hand positions.
+    static readonly int[] drink={0,1,2,3,4,5,6,7,8,9,10,11,12,10,9,8,13,14,15,0};
+    static readonly int[] onset={0,220,287,354,421,488,555,622,702,790,871,960,1340,1520,1590,1660,1730,1820,2060,2270};
+    static int Sip(long elapsed,bool sleepy){
+        int t=(int)(elapsed%5200);
+        if(sleepy)return 14;
+        int i=Array.BinarySearch(onset,t);
+        return drink[i>=0?i:~i-1];
     }
-    static bool DrawAction(Graphics g,int m,int tick,int heat){
+    static bool DrawAction(Graphics g,int m,int tick,int heat,int cup){
         if(m==1 || m==14){
-            int index=Sip(tick,m==14);
+            int index=cup<0?Sip(tick*80L,m==14):cup;
             var bounds=new Rectangle(cupX[index%4]-150,cupY[index/4]-153,300,306);
             g.DrawImage(coffee,new Rectangle(19,4,251,256),bounds,GraphicsUnit.Pixel);
             return true;
@@ -39,4 +42,5 @@ partial class Kitty {
         return true;
     }
 }
+
 

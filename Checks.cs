@@ -81,6 +81,8 @@ partial class Kitty {
         effort.Update(new Sample(),47400);
         Expect(effort.Mode(47400,true)==1,"brief warm spike");
         for(int i=0;i<16;i++)Expect(Array.IndexOf(drink,i)>=0,"coffee frame "+i);
+        for(int k=0;k<drink.Length;k++)Expect(Sip(onset[k],false)==drink[k],"sip timing");
+        Expect(Sip(5200,false)==0,"sip loop");
         var b=new Behavior();
         b.Update(new Sample{cpu=100,pulse=12},4999);
         Expect(b.Mode(4999,true)==0,"startup");
@@ -134,7 +136,13 @@ partial class Kitty {
                     test.Animate(19999,19999);
                     Expect(test.Left==x,"before patrol");
                     test.Animate(20000,20000);
-                    Expect(test.Left!=x,"patrol starts at 20s");
+                    Expect(test.lastPose==16,"patrol starts at 20s");
+                    for(int t=20016;t<=20992;t+=16){
+                        int prev=test.Left;
+                        test.Animate(t,(uint)t);
+                        Expect(Math.Abs(test.Left-prev)<=2,"steady patrol");
+                    }
+                    Expect(test.Left!=x,"patrol moves");
                     x=test.Left;
                     test.Animate(21000,0);
                     Expect(test.Left==x,"input stops patrol");
@@ -166,5 +174,6 @@ partial class Kitty {
         }
     }
 }
+
 
 

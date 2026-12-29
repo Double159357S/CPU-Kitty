@@ -18,13 +18,16 @@ partial class Kitty : Form {
     readonly Behavior brain=new Behavior();
     readonly System.Diagnostics.Stopwatch time=new System.Diagnostics.Stopwatch();
     bool busy,closing;
+    long nextPoll;
     string stats="CPU Kitty";
     Point drag;
     Timer loop=new Timer{Interval=80};
     string path=Path.Combine(Application.LocalUserAppDataPath,"position");
     [DllImport("user32")] static extern bool SetProcessDPIAware();
+    [DllImport("user32")] static extern bool SetProcessDpiAwarenessContext(IntPtr value);
     [STAThread] static void Main(string[] args){
-        SetProcessDPIAware();
+        try{if(!SetProcessDpiAwarenessContext(new IntPtr(-4)))SetProcessDPIAware();}
+        catch(EntryPointNotFoundException){SetProcessDPIAware();}
         Application.EnableVisualStyles();
         if(args.Length>0 && args[0]=="--check"){
             try{CheckRules();}catch(Exception ex){File.WriteAllText("check.log",ex.ToString());Environment.ExitCode=1;return;}
@@ -72,9 +75,12 @@ partial class Kitty : Form {
         }
         menu.Items.Add("下班退出",null,(o,e)=>{closing=true;hold=17;});
         loop.Tick+=(o,e)=>{
-            frame++;if(hold>0)hold--;
+            long now=time.ElapsedMilliseconds;
+            int nextFrame=(int)(now/80);
+            if(hold>0)hold=Math.Max(0,hold-(nextFrame-frame));
+            frame=nextFrame;
             if(closing && hold==0){loop.Stop();Close();return;}
-            if(!closing && !busy && frame%13==1)Poll();
+            if(!closing && !busy && now>=nextPoll){nextPoll=now+1000;Poll();}
             Animate();
         };
         Shown+=(o,e)=>{time.Start();Animate();};loop.Start();
@@ -99,6 +105,8 @@ partial class Kitty : Form {
         finally{busy=false;}
     }
 }
+
+
 
 
 

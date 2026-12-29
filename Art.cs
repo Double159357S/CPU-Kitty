@@ -12,8 +12,10 @@ partial class Kitty {
     }
     static readonly Bitmap work=LoadSheet("kitty.png"), motion=LoadSheet("walk.png");
     static readonly int[] rows={0,314,624,937,1254};
-    static readonly int[] steps={0,1,3,4,5,2,1,4};
-    static void Draw(Graphics g,int m,int tick,int scale,string label,bool flip=false,int lift=0,int heat=0,float angle=0){
+    static readonly int[] steps={0,1,3,5};
+    static readonly int[] eyeX={294,710,1132,297,716,1132};
+    static readonly int[] eyeY={140,142,142,555,555,557};
+    static void Draw(Graphics g,int m,int tick,int scale,string label,bool flip=false,int lift=0,int heat=0,float angle=0,int cup=-1){
         var state=g.Save();
         g.ScaleTransform(scale/4f,scale/4f);
         g.SmoothingMode=SmoothingMode.AntiAlias;
@@ -28,11 +30,16 @@ partial class Kitty {
         var pose=g.Save();
         if(flip){g.TranslateTransform(288,0);g.ScaleTransform(-1,1);}
         int bob=(int)Math.Round(2*Math.Sin(tick*.18));
-        if(m>=16 && m<=21)bob=tick%2*3;
+
         if(m==9)bob=(int)(3*Math.Sin(tick*1.6));
         if(m==24)bob-=28;
-        if(m>=2 && m<=4)ToolPose(g,m,heat,tick,angle);
-        else if(!DrawAction(g,m,tick,heat))
+        if(m>=16 && m<=21){
+            // Register each pose on the visible eye to keep the face steady.
+            var walk=new Rectangle(eyeX[n]-294,eyeY[n]-140,414,414);
+            g.DrawImage(motion,new Rectangle(16,5,256,256),walk,GraphicsUnit.Pixel);
+        }
+        else if(m>=2 && m<=4)ToolPose(g,m,heat,tick,angle);
+        else if(!DrawAction(g,m,tick,heat,cup))
             g.DrawImage(sheet,new Rectangle(16,5-bob,256,256),src,GraphicsUnit.Pixel);
         g.Restore(pose);
         if(m==24){
@@ -62,7 +69,16 @@ partial class Kitty {
     [DllImport("gdi32")] static extern bool DeleteObject(IntPtr obj);
     [DllImport("gdi32")] static extern bool DeleteDC(IntPtr dc);
     int lastPose=-1,started;
-    void Render(int m,string label,int lift){
+    long poseStart;
+    int drawnScale,drawnFrame,drawnDirection;
+    string drawnLabel;
+    void Render(int m,string label,int lift,long ms){
+        bool changed=m!=lastPose;
+        if(changed)poseStart=ms;
+        int cup=m==1 || m==14?Sip(ms-poseStart,m==14):-1;
+        int key=cup>=0?cup:m>=16 && m<=21?0:frame;
+        if(!changed && key==drawnFrame && drawnScale==scale && drawnLabel==label && drawnDirection==direction && !dragging)return;
+        drawnScale=scale;drawnLabel=label;drawnFrame=key;drawnDirection=direction;
         if(m!=lastPose){lastPose=m;started=frame;}
         using(var b=new Bitmap(Width,Height,PixelFormat.Format32bppPArgb)){
             using(var g=Graphics.FromImage(b)){
@@ -70,7 +86,7 @@ partial class Kitty {
                 var area=Screen.FromControl(this).WorkingArea;
                 var aim=Target(area,Location,scale,m);
                 bool mirror=((m>=2 && m<=4)||m>=25)?aim.mirror:m>=16 && m<22 && direction<0;
-                Draw(g,m,frame-started,scale,label,mirror,lift,brain.heat,aim.angle);
+                Draw(g,m,frame-started,scale,label,mirror,lift,brain.heat,aim.angle,cup);
             }
             Present(this,b);
         }
@@ -89,3 +105,4 @@ partial class Kitty {
     }
 }
         
+
