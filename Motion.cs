@@ -3,9 +3,9 @@ using System.Drawing;
 using System.Windows.Forms;
 
 partial class Kitty {
-    readonly Random random=new Random();
+
     ToolStripMenuItem roam=new ToolStripMenuItem("沿屏幕底边散步"){Checked=true,CheckOnClick=true};
-    int direction=-1,jump,activity=1,until=85;
+    int direction=-1,jump;
     bool dragging,moved;
     void BindMouse(){
         MouseDown+=(o,e)=>{
@@ -23,32 +23,29 @@ partial class Kitty {
             if(e.Button!=MouseButtons.Left)return;
             dragging=false;
             if(moved){ResizePet();SavePosition();}
-            else jump=12;
+            else if(time.ElapsedMilliseconds>=30000 && brain.Mode(time.ElapsedMilliseconds,false)==1)jump=12;
         };
-        roam.CheckedChanged+=(o,e)=>{until=frame;SavePosition();};
+        roam.CheckedChanged+=(o,e)=>{SavePosition();};
+    }
+    readonly Weather weather=new Weather();
+    protected override void OnFormClosed(FormClosedEventArgs e){
+        weather.Dispose();
+        base.OnFormClosed(e);
     }
     void Animate(){
-        int m=preview<0?mode:preview,lift=0;
-        string label=modes[m];
-        if(preview==23 && frame%30==0)jump=12;
-        if(m!=1 || preview>=0 || dragging){activity=1;until=frame+55;}
-        else{
-
-            if(frame>=until && !ContextMenuStrip.Visible){
-                activity=roam.Checked && activity!=16 && random.Next(3)!=0?16:
-                    new[]{14,15,24,1}[random.Next(4)];
-                until=frame+random.Next(50,115);
-                if(activity==16)direction=Left<Screen.FromControl(this).WorkingArea.Left+Width?1:direction;
-            }
-            m=activity;label=modes[m];
-        }
-        if(jump>0 && !closing){
+        brain.current.quiet=Sensors.IdleMilliseconds();
+        long ms=time.ElapsedMilliseconds;
+        int m=closing?13:brain.Mode(ms,roam.Checked),lift=0;
+        int heat=(m==2 || m==3 || m==4)?brain.heat:0;
+        string label=m==4?"灭火降雪":heat==3?"降雨散热":heat==4?"降雪散热":modes[m];
+        if(m!=1)jump=0;
+        if(jump>0){
             int t=12-jump--;
             m=t<2||t>9?22:23;
             lift=m==23?(int)(scale*23*(t-1)*(10-t)/20.25):0;
             label="跳一跳";
         }else if(m==16){
-            if(roam.Checked && preview<0 && !dragging && !ContextMenuStrip.Visible){
+            if(!dragging && !ContextMenuStrip.Visible){
                 var a=Screen.FromControl(this).WorkingArea;
                 Top=a.Bottom-Height;
                 if(Left<=a.Left)direction=1;
@@ -57,8 +54,9 @@ partial class Kitty {
             }
             m=16+steps[frame%steps.Length];
         }
-        Render(m,(preview<0?"CPU "+sensors.cpu+"%  ":"预览 · ")+label,lift);
+        Render(m,m==0?label+"  "+(30-ms/1000)+"s":"CPU "+brain.current.cpu+"%  "+label,lift);
+        weather.PaintEffect(this,heat,ms);
+        TraceState(ms,m,heat);
     }
 }
-
 

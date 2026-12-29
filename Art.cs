@@ -33,17 +33,17 @@ partial class Kitty {
         if(m==24)bob-=28;
         g.DrawImage(sheet,new Rectangle(16,5-bob,256,256),src,GraphicsUnit.Pixel);
         g.Restore(pose);
-        if(m==1||m==14||m==2||m==3||m==4||m==24){
+        if(m==1||m==14||m==4||m==24){
             for(int j=0;j<4;j++){
-                float t=((tick*(m==3?2:1)+j*6)%24)/24f;
+                float t=((tick+j*6)%24)/24f;
                 float x=151+5*(float)Math.Sin(7*t+j),y=155-42*t;
-                if(m==2||m==3){x=80-65*t;y=144+j*12+4*(float)Math.Sin(8*t);}
+
                 if(m==4){x=164+110*t;y=143-30*t+20*t*t+j*5*t;}
                 using(var p=new Pen(Color.FromArgb((int)(220*(1-t)),235,249,255),3)){
                     if(m==24)g.DrawString("z",SystemFonts.CaptionFont,p.Brush,80-25*t,92-45*t);
                     else if(m==1||m==14)g.DrawArc(p,x,y,7,12,90,170);
-                    else if(m==4)g.FillEllipse(p.Brush,x,y,4+9*t,4+9*t);
-                    else g.DrawBezier(p,x,y,x+9,y-5,x+19,y+6,x+30,y);
+                    else g.FillEllipse(p.Brush,x,y,4+9*t,4+9*t);
+
                 }
             }
         }
@@ -69,19 +69,25 @@ partial class Kitty {
         using(var b=new Bitmap(Width,Height,PixelFormat.Format32bppPArgb)){
             using(var g=Graphics.FromImage(b)){
                 g.TranslateTransform(0,scale*24);
-                Draw(g,m,frame,scale,label,m>=16 && m<22 && direction<0,lift);
+                var area=Screen.FromControl(this).WorkingArea;
+                bool faceRight=Left+Width/2<area.Left+area.Width/2;
+                bool mirror=m==3?!faceRight:m==2?faceRight:m>=16 && m<22 && direction<0;
+                Draw(g,m,frame,scale,label,mirror,lift);
             }
+            Present(this,b);
+        }
+    }
+    static void Present(Form target,Bitmap b){
             var dc=CreateCompatibleDC(IntPtr.Zero);
             var image=b.GetHbitmap(Color.FromArgb(0));
             var old=SelectObject(dc,image);
             try{
-                Point loc=Location,origin=Point.Empty;
-                Size size=Size;
+                Point loc=target.Location,origin=Point.Empty;
+                Size size=target.Size;
                 uint blend=0x01ff0000;
-                if(!UpdateLayeredWindow(Handle,IntPtr.Zero,ref loc,ref size,dc,ref origin,0,ref blend,2))
+                if(!UpdateLayeredWindow(target.Handle,IntPtr.Zero,ref loc,ref size,dc,ref origin,0,ref blend,2))
                     throw new System.ComponentModel.Win32Exception();
             }finally{SelectObject(dc,old);DeleteObject(image);DeleteDC(dc);}
-        }
     }
 }
 

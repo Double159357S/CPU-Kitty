@@ -8,7 +8,9 @@ using System.IO;
 partial class Kitty : Form {
     static string[] modes={"打卡上班","咖啡时间","打开风扇","全力散热","紧急灭火","整理内存","接收快递","检查网线","网络恢复","踩车发电","接通电源","搬运副本","清运垃圾","收工下班","品咖啡","修收音机","散步","","","","","","蓄力","跳跃","午睡"};
     Sensors sensors=new Sensors();
-    int frame,mode,hold=30,preview=-1,scale=3;
+    int frame,hold,scale=3;
+    readonly Behavior brain=new Behavior();
+    readonly System.Diagnostics.Stopwatch time=new System.Diagnostics.Stopwatch();
     bool busy,closing;
     string stats="CPU Kitty";
     Point drag;
@@ -19,8 +21,9 @@ partial class Kitty : Form {
         SetProcessDPIAware();
         Application.EnableVisualStyles();
         if(args.Length>0 && args[0]=="--check"){
+            try{CheckRules();}catch(Exception ex){File.WriteAllText("check.log",ex.ToString());Environment.ExitCode=1;return;}
             Sensors s=new Sensors();s.Read();System.Threading.Thread.Sleep(1050);
-            string status=s.Read();
+            Sample status=s.Read();
             using(var b=new Bitmap(1152,5*304))
             using(var g=Graphics.FromImage(b)){
                 g.Clear(Color.FromArgb(239,235,217));
@@ -30,9 +33,10 @@ partial class Kitty : Form {
                 }
                 b.Save("preview.png");
             }
-            File.WriteAllText("check.log",status+" CPU "+s.cpu+" RAM "+s.ram+" RX "+s.speed);
+            File.WriteAllText("check.log",passed+" checks OK. CPU "+status.cpu+" RAM "+s.ram+" RX "+s.speed);
             return;
         }
+        trace=args.Length>0 && args[0]=="--trace";
         Application.Run(new Kitty());
     }
     Kitty(){
@@ -52,23 +56,18 @@ partial class Kitty : Form {
         var menu=ContextMenuStrip=new ContextMenuStrip();
         var info=menu.Items.Add("CPU Kitty");info.Enabled=false;
         menu.Opening+=(o,e)=>info.Text=stats;
-        menu.Items.Add("恢复实时监测",null,(o,e)=>{preview=-1;hold=0;});
-        var list=new ToolStripMenuItem("动作预览 · 循环播放");menu.Items.Add(list);
-        for(int j=0;j<modes.Length;j++){
-            if(modes[j]=="")continue;int n=j;list.DropDownItems.Add(modes[j],null,(o,e)=>preview=n);
-        }
         menu.Items.Add(roam);var sizes=new ToolStripMenuItem("大小");menu.Items.Add(sizes);
         for(int j=2;j<=5;j++){
             int n=j;sizes.DropDownItems.Add(j+"×",null,(o,e)=>{scale=n;ResizePet();SavePosition();});
         }
-        menu.Items.Add("下班退出",null,(o,e)=>{closing=true;preview=13;hold=17;});
+        menu.Items.Add("下班退出",null,(o,e)=>{closing=true;hold=17;});
         loop.Tick+=(o,e)=>{
             frame++;if(hold>0)hold--;
             if(closing && hold==0){loop.Stop();Close();return;}
             if(!closing && !busy && frame%13==1)Poll();
             Animate();
         };
-        Shown+=(o,e)=>Animate();loop.Start();
+        Shown+=(o,e)=>{time.Start();Animate();};loop.Start();
     }
     void SavePosition(){
         try{File.WriteAllLines(path,new[]{Left.ToString(),Top.ToString(),scale.ToString(),roam.Checked.ToString()});}
@@ -83,13 +82,13 @@ partial class Kitty : Form {
     async void Poll(){
         busy=true;
         try{
-            string next=await Task.Run(()=>sensors.Read());
+            Sample next=await Task.Run(()=>sensors.Read());
             stats=String.Format("CPU {0}%   RAM {1}%   ↓ {2:F1} MiB/s",sensors.cpu,sensors.ram,sensors.speed);
-            int n=Array.IndexOf(modes,next);
-            if(!closing && (hold==0 || n==8 || n>=10 || n==4)){
-                mode=n;hold=n==8 || n>=10?31:0;
-            }
+            brain.Update(next,time.ElapsedMilliseconds);
         }catch(Exception ex){stats=ex.Message;}
         finally{busy=false;}
     }
 }
+
+
+

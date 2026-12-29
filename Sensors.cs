@@ -22,11 +22,17 @@ class Sensors {
     bool? online,plug;
     public int cpu,ram;
     public double speed;
-    public string Read(){
+    [StructLayout(LayoutKind.Sequential)] struct Input {public uint size,time;}
+    [DllImport("user32")] static extern bool GetLastInputInfo(ref Input info);
+    public static uint IdleMilliseconds(){
+        Input input=new Input{size=8};
+        return GetLastInputInfo(ref input)?unchecked((uint)Environment.TickCount-input.time):0;
+    }
+    public Sample Read(){
         long i,k,u;
         if(GetSystemTimes(out i,out k,out u)){
             long delta=k+u-total;
-            if(total>0 && delta>0) cpu=(int)Math.Min(100,Math.Max(0,100-100*(i-idle)/delta));
+            if(total>0 && delta>0) cpu=(int)Math.Min(100,Math.Max(0,100*(delta-i+idle)/delta));
             idle=i; total=k+u;
         }
         Memory m=new Memory();m.size=(uint)Marshal.SizeOf(m);
@@ -35,7 +41,7 @@ class Sensors {
         bool net=NetworkInterface.GetIsNetworkAvailable();
         try{
             foreach(var n in NetworkInterface.GetAllNetworkInterfaces()){
-                if(n.OperationalStatus!=OperationalStatus.Up || n.NetworkInterfaceType==NetworkInterfaceType.Loopback)continue;
+                if(n.OperationalStatus!=OperationalStatus.Up || n.NetworkInterfaceType==NetworkInterfaceType.Loopback){last.Remove(n.Id);continue;}
                 long b=n.GetIPStatistics().BytesReceived,prev;
                 if(last.TryGetValue(n.Id,out prev))bytes+=Math.Max(0,b-prev);
                 last[n.Id]=b;
@@ -51,16 +57,9 @@ class Sensors {
         Trash t=new Trash();t.size=Marshal.SizeOf(t);
         bool empty=false;
         if(SHQueryRecycleBin(null,ref t)==0){empty=items>0 && t.count==0;items=t.count;}
-        if(empty)return "清运垃圾";
-        if(back)return "网络恢复";
-        if(charge)return "接通电源";
-        if(cpu>=98)return "紧急灭火";
-        if(copied)return "搬运副本";
-        if(!net)return "检查网线";
-        if(!ac && power.BatteryLifePercent<=.2f && power.BatteryLifePercent>=0)return "踩车发电";
-        if(cpu>=80)return "全力散热";
-        if(ram>=85)return "整理内存";
-        if(speed>=1)return "接收快递";
-        return cpu>=50?"打开风扇":"咖啡时间";
+        return new Sample{cpu=cpu,ram=ram,speed=speed,offline=!net,quiet=IdleMilliseconds(),
+            low=power.PowerLineStatus==PowerLineStatus.Offline && power.BatteryLifePercent<=.2f && power.BatteryLifePercent>=0,
+            pulse=empty?12:back?8:charge?10:copied?11:0};
     }
 }
+
