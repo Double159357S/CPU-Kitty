@@ -19,25 +19,12 @@ partial class Kitty {
             g.DrawImage(coffee,new Rectangle(19,4,251,256),bounds,GraphicsUnit.Pixel);
             return true;
         }
-        if(m!=2 && m!=3 && m<25)return false;
-        int n=m>=25?m-21:m==2?0:Math.Max(1,heat-1);
+        if(m<25)return false;
+        int n=m-21;
         int x=n%3,y=n/3;
         var src=Rectangle.FromLTRB(x*fans.Width/3,y*fans.Height/3,(x+1)*fans.Width/3,(y+1)*fans.Height/3);
         int dy=(int)Math.Round(Math.Sin(tick*(n==4?1.3:.35))*(n==4?4:1));
         g.DrawImage(fans,new Rectangle(16,5+dy,256,256),src,GraphicsUnit.Pixel);
-        if(n<=3){
-            float cx=n==0?186:n==1?195:189;
-            float cy=(n==0?151:n==1?139:125)+dy;
-            var rotor=g.Save();
-            g.TranslateTransform(cx,cy);
-            g.ScaleTransform(n==0?.95f:.56f,1);
-            g.RotateTransform(tick*(14+n*17));
-            using(var arc=new Pen(Color.FromArgb(145,217,245,255),2)){
-                int radius=n==0?19:n==1?38:49;
-                for(int j=0;j<3;j++)g.DrawArc(arc,-radius,-radius,radius*2,radius*2,120*j,56);
-            }
-            g.Restore(rotor);
-        }
         if(n>=2 && n<=5){
             for(int i=0;i<(n==4?6:3);i++){
                 float t=((tick+5*i)%16)/16f;
@@ -52,3 +39,4 @@ partial class Kitty {
         return true;
     }
 }
+

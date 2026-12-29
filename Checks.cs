@@ -31,6 +31,28 @@ partial class Kitty {
                 }
             }
         }
+        var screen=new Rectangle(-1920,100,1920,1080);
+        foreach(int z in new[]{2,3,4,5})
+        foreach(int m in new[]{2,3,4})
+        foreach(int x in new[]{0,1,2})
+        foreach(int y in new[]{0,1,2}){
+            Point loc=new Point(screen.Left+x*(1920-72*z)/2,100+y*(1080-99*z)/2);
+            var a=Target(screen,loc,z,m);
+            double radians=a.angle*Math.PI/180;
+            double dx=Math.Cos(radians)*(a.mirror?-1:1),dy=Math.Sin(radians);
+            double tx=-960-a.outlet.X,ty=640-a.outlet.Y;
+            Expect(Math.Abs(dx*ty-dy*tx)<1 && dx*tx+dy*ty>=-1,"aim");
+        }
+        using(var sample=new Bitmap(864,608))
+        using(var g=Graphics.FromImage(sample)){
+            g.Clear(Color.FromArgb(238,241,247));
+            for(int i=0;i<6;i++){
+                int m=i==0?2:i<4?3:4;
+                g.ResetTransform();g.TranslateTransform(i%3*288,i/3*304);
+                Draw(g,m,7,4,Caption(m,i+1),i%2==1,0,Math.Min(4,i+1),i%2==0?-30:30);
+            }
+            sample.Save("directions.png");
+        }
         var effort=new Behavior();
         effort.Update(new Sample{cpu=96},31000);
         effort.Update(new Sample{cpu=9},32500);
@@ -107,6 +129,7 @@ partial class Kitty {
         }
     }
 }
+
 
 
 
