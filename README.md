@@ -78,3 +78,9 @@ CPU 占用一到 50%，小猫就举起风扇。你把它拖到屏幕哪一边，
 ```powershell
 Start-Process '.\CPU Kitty.exe' -ArgumentList '--check' -Wait
 ```
+
+## 许可证
+
+CPU Kitty 的 Windows 和 macOS 源代码、测试及构建脚本采用 [GNU GPL v3.0](./LICENSE)（`GPL-3.0-only`）。
+
+猫咪图集、预览图、动画和演示视频不在上述代码许可范围内，相关权利归各自权利人所有。分发包含这些素材的应用前，请另行确认素材授权。
