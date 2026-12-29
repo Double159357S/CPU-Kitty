@@ -24,7 +24,7 @@ partial class Kitty {
         long last=-100;
         public void PaintEffect(Kitty cat,int level,long ms){
             if(level==0){if(Visible)Hide();return;}
-            if(ms-last<90)return;
+            if(ms-last<65)return;
             last=ms;
             var a=Screen.FromControl(cat).WorkingArea;
             Point center=new Point(a.Left+a.Width/2,a.Top+a.Height/2);
@@ -53,11 +53,11 @@ partial class Kitty {
         var state=g.Save();
         g.TranslateTransform(fan.X,fan.Y);
         g.RotateTransform((float)(Math.Atan2(dy,dx)*180/Math.PI));
-        int period=level==1?2100:1150;
+        int period=2400-level*430;
         for(int i=0;i<level*4+4;i++){
             float t=((ms+i*317)%period)/(float)period;
             float x=t*distance,y=(i%5-2)*(6+13*t);
-            using(var p=new Pen(Color.FromArgb((int)(200*Math.Sin(t*Math.PI)),106,210,255),level==1?2:3)){
+            using(var p=new Pen(Color.FromArgb((int)(200*Math.Sin(t*Math.PI)),106,210,255),1.5f+level*.55f)){
                 float len=Math.Min(68,distance*.15f);
                 g.DrawBezier(p,x,y,x+len*.4f,y-9,x+len*.6f,y+8,x+len,y);
             }
@@ -81,4 +81,5 @@ partial class Kitty {
         }
     }
 }
+
 

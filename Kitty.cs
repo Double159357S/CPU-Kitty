@@ -10,7 +10,8 @@ partial class Kitty : Form {
         "到岗啦！","喝一小口～","呼呼呼～","胡须飞啦！","灭火喵出动",
         "箱子压喵啦","快递来咯","网跑哪啦？","又连上啦","蹬蹬蹬！",
         "来电啦！","一变二！","垃圾车嘟嘟","下班喽～","眯一小会",
-        "沙沙…喂？","巡逻去～","","","","","","蹲好啦","咻～","呼噜呼噜…"
+        "沙沙…喂？","巡逻去～","","","","","","蹲好啦","咻～","呼噜呼噜…",
+        "累扁啦…","擦擦汗～","咕咚咕咚","呼…凉快啦","搞定喵！"
     };
     Sensors sensors=new Sensors();
     int frame,hold,scale=3;
@@ -29,12 +30,16 @@ partial class Kitty : Form {
             try{CheckRules();}catch(Exception ex){File.WriteAllText("check.log",ex.ToString());Environment.ExitCode=1;return;}
             Sensors s=new Sensors();s.Read();System.Threading.Thread.Sleep(1050);
             Sample status=s.Read();
-            using(var b=new Bitmap(1152,5*304))
+            using(var b=new Bitmap(1152,7*304))
             using(var g=Graphics.FromImage(b)){
                 g.Clear(Color.FromArgb(239,235,217));
                 for(int j=0;j<modes.Length;j++){
                     if(modes[j]=="")continue; int slot=j>21?j-5:j;g.ResetTransform();g.TranslateTransform(slot%4*288,slot/4*304);
-                    Draw(g,j,13,4,modes[j]);
+                    Draw(g,j,13,4,modes[j],false,0,j==2?1:j==3?2:0);
+                }
+                for(int k=3;k<=4;k++){
+                    g.ResetTransform();g.TranslateTransform((k-2)*288,6*304);
+                    Draw(g,3,13,4,Caption(3,k),false,0,k);
                 }
                 b.Save("preview.png");
             }
@@ -94,6 +99,7 @@ partial class Kitty : Form {
         finally{busy=false;}
     }
 }
+
 
 
 
