@@ -1,6 +1,18 @@
-# CPU Kitty
+<div align="center">
+  <h1>CPU Kitty · 桌面机修猫</h1>
+  <p><strong>你的 CPU 一忙，它就得放下咖啡。</strong></p>
+  <p>一只住在 Windows 桌面上的橘白猫，会看电脑负载换动作，也会趁你离开时打个盹。</p>
+  <p><a href="https://github.com/Double159357S/CPU-Kitty/releases/latest">下载 Windows 版</a> · <a href="./Direction.mp4">看它吹风灭火</a> · <a href="#什么时候换动作">动作说明</a></p>
+  <img src="./directions.png" width="680" alt="机修猫从轻松吹风到咬牙扛住大风扇，最后背起灭火器" />
+</div>
 
-一只住在 Windows 桌面上的机修猫。平时喝咖啡，电脑忙起来就去摇风扇。
+## 什么时候换动作
+
+CPU 占用一到 50%，小猫就举起风扇。你把它拖到屏幕哪一边，它都朝中间吹。忙到 95%，桌面中央开始飘雪，连它帽檐上都结了冰。等风扇终于停了，它还得擦擦汗、灌两口水，才有力气给你比个赞。
+
+平时看它手里拿着什么，也能猜到电脑在忙什么。网卡接收流量大了，它就忙着接快递。内存快满了，纸箱能把它埋到只剩一双眼睛。你要是两分钟没碰键盘鼠标，又没什么急活，它就蜷起来睡了。
+
+## 开始使用
 
 从 [Releases](../../releases/latest) 下载 CPU-Kitty.zip，解压后双击 CPU Kitty.exe。适用于装有 .NET Framework 4.8 的 64 位 Windows 10 / 11。
 
@@ -57,7 +69,3 @@
 ```powershell
 Start-Process '.\CPU Kitty.exe' -ArgumentList '--check' -Wait
 ```
-
-
-
-
