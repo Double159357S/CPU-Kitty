@@ -1,6 +1,6 @@
 struct Sample {
     public int cpu,ram,pulse;
-    public double speed;
+    public string network;
     public bool offline,low;
     public uint quiet;
 }
@@ -43,6 +43,7 @@ class Behavior {
         while(heat<4 && sample.cpu>=limits[heat+1])heat++;
         while(heat>0 && sample.cpu<limits[heat]-4)heat--;
         TrackEffort(ms);
+        if(sample.offline && eventMode==8)expires=0;
         if(ms>=StartupMs && sample.pulse!=0){
             eventMode=sample.pulse;
             expires=ms+3000;
@@ -57,7 +58,7 @@ class Behavior {
         if(current.low)return 9;
         if(heat>0)return heat==1?2:3;
         if(current.ram>=85)return 5;
-        if(current.speed>=1)return 6;
+
         int pose=RecoveryPose(ms);
         if(pose!=0)return pose;
         if(current.quiet>=120000)return 24;
@@ -66,3 +67,4 @@ class Behavior {
         return current.cpu>=25?15:1;
     }
 }
+

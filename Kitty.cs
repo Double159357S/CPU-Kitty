@@ -8,7 +8,7 @@ using System.IO;
 partial class Kitty : Form {
     static readonly string[] modes={
         "到岗啦！","喝一小口～","呼呼呼～","胡须飞啦！","灭火喵出动",
-        "箱子压喵啦","快递来咯","网跑哪啦？","又连上啦","蹬蹬蹬！",
+        "箱子压喵啦","","网跑哪啦？","又连上啦","蹬蹬蹬！",
         "来电啦！","一变二！","垃圾车嘟嘟","下班喽～","眯一小会",
         "沙沙…喂？","巡逻去～","","","","","","蹲好啦","咻～","呼噜呼噜…",
         "累扁啦…","擦擦汗～","咕咚咕咚","呼…凉快啦","搞定喵！"
@@ -34,16 +34,16 @@ partial class Kitty : Form {
             using(var g=Graphics.FromImage(b)){
                 g.Clear(Color.FromArgb(239,235,217));
                 for(int j=0;j<modes.Length;j++){
-                    if(modes[j]=="")continue; int slot=j>21?j-5:j;g.ResetTransform();g.TranslateTransform(slot%4*288,slot/4*304);
+                    if(modes[j]=="")continue; int slot=j>21?j-6:j>6?j-1:j;g.ResetTransform();g.TranslateTransform(slot%4*288,slot/4*304);
                     Draw(g,j,13,4,modes[j],false,0,j==2?1:j==3?2:0);
                 }
                 for(int k=3;k<=4;k++){
-                    g.ResetTransform();g.TranslateTransform((k-2)*288,6*304);
+                    g.ResetTransform();g.TranslateTransform((k-3)*288,6*304);
                     Draw(g,3,13,4,Caption(3,k),false,0,k);
                 }
                 b.Save("preview.png");
             }
-            File.WriteAllText("check.log",passed+" checks OK. CPU "+status.cpu+" RAM "+s.ram+" RX "+s.speed);
+            File.WriteAllText("check.log",passed+" checks OK. CPU "+status.cpu+" RAM "+s.ram+" Network "+status.network);
             return;
         }
         trace=args.Length>0 && args[0]=="--trace";
@@ -93,12 +93,13 @@ partial class Kitty : Form {
         busy=true;
         try{
             Sample next=await Task.Run(()=>sensors.Read());
-            stats=String.Format("CPU {0}%   RAM {1}%   ↓ {2:F1} MiB/s",sensors.cpu,sensors.ram,sensors.speed);
+            stats=String.Format("CPU {0}%   RAM {1}%   网络 {2}",next.cpu,next.ram,next.network);
             brain.Update(next,time.ElapsedMilliseconds);
         }catch(Exception ex){stats=ex.Message;}
         finally{busy=false;}
     }
 }
+
 
 
 

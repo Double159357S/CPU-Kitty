@@ -8,8 +8,8 @@ partial class Kitty {
     void TraceState(long ms,int m,int heat){
         if(!trace || (previous==m && frame%13!=0))return;
         previous=m;
-        File.AppendAllText("trace.log",String.Format("{0}ms {1} CPU={2} RAM={3} RX={4:F2} idle={5} heat={6} x={7}\r\n",
-            ms,modes[m],brain.current.cpu,brain.current.ram,brain.current.speed,brain.current.quiet,heat,Left));
+        File.AppendAllText("trace.log",String.Format("{0}ms {1} CPU={2} RAM={3} network={4} idle={5} heat={6} x={7}\r\n",
+            ms,modes[m],brain.current.cpu,brain.current.ram,brain.current.network,brain.current.quiet,heat,Left));
     }
     static int passed;
     static void Expect(bool ok,string name){
@@ -53,6 +53,21 @@ partial class Kitty {
             }
             sample.Save("directions.png");
         }
+        var link=new Connection();
+        var system=new Behavior();
+        bool?[] readings={true,true,false,false,null,true,true,false,true,true,true};
+        int[] wanted={1,1,7,7,7,8,8,7,8,8,1};
+        int[] at={5000,6000,7000,8000,9000,10000,11000,12000,13000,15999,16000};
+        for(int j=0;j<readings.Length;j++){
+            var sample=new Sample();
+            link.Apply(ref sample,readings[j]);
+            system.Update(sample,at[j]);
+            Expect(system.Mode(at[j],true)==wanted[j],"connection "+j);
+        }
+        var first=new Sample();
+        new Connection().Apply(ref first,false);
+        Expect(first.offline && first.pulse==0,"start offline");
+        Expect(modes[6]=="","unused pose");
         var effort=new Behavior();
         effort.Update(new Sample{cpu=96},31000);
         effort.Update(new Sample{cpu=9},32500);
@@ -85,10 +100,10 @@ partial class Kitty {
             Expect(b.Mode(43000,true)==1,"expiry");
         }
         Sample[] inputs={new Sample{offline=true},new Sample{low=true},new Sample{ram=85},
-            new Sample{speed=1},new Sample{quiet=20000},new Sample{quiet=60000},
+            new Sample{quiet=20000},new Sample{quiet=60000},
             new Sample{quiet=120000},new Sample(),new Sample{cpu=25},new Sample{cpu=50},
             new Sample{cpu=70},new Sample{cpu=86,offline=true,pulse=11}};
-        int[] modesExpected={7,9,5,6,16,14,24,1,15,2,3,3};
+        int[] modesExpected={7,9,5,16,14,24,1,15,2,3,3};
         for(int i=0;i<inputs.Length;i++){
             b.Update(inputs[i],50000);
             Expect(b.Mode(50000,true)==modesExpected[i],"input "+i);
@@ -129,3 +144,4 @@ partial class Kitty {
         }
     }
 }
+
