@@ -2,8 +2,10 @@
   <h1>CPU Kitty · 桌面机修猫</h1>
   <p><strong>你的 CPU 一忙，它就得放下咖啡。</strong></p>
   <p>一只住在 Windows 桌面上的橘白猫，会看电脑负载换动作，也会趁你离开时打个盹。</p>
-  <p><a href="https://github.com/Double159357S/CPU-Kitty/releases/latest">下载 Windows 版</a> · <a href="./Direction.mp4">看它吹风灭火</a> · <a href="#什么时候换动作">动作说明</a></p>
-  <img src="./directions.png" width="680" alt="机修猫从轻松吹风到咬牙扛住大风扇，最后背起灭火器" />
+  <p><a href="https://github.com/Double159357S/CPU-Kitty/releases/latest">下载 Windows 版</a> · <a href="./Direction.mp4">观看 MP4 原片</a> · <a href="#什么时候换动作">动作说明</a></p>
+  <a href="./Direction.mp4"><img src="./docs/demo.webp" width="800" alt="小猫放下咖啡，朝屏幕中央吹风，随后下雨、飘雪，小猫站起来灭火" /></a>
+  <br />
+  <sub>17 秒循环演示 · CPU 占用为模拟数据 · 点击画面查看 MP4</sub>
 </div>
 
 ## 什么时候换动作
