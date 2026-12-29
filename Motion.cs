@@ -54,9 +54,10 @@ partial class Kitty {
             }
             m=16+steps[frame%steps.Length];
         }
-        Render(m,m==0?label+"  "+(30-ms/1000)+"s":"CPU "+brain.current.cpu+"%  "+label,lift);
+        Render(m,m==0?label:"CPU "+brain.current.cpu+"%  "+label,lift);
         weather.PaintEffect(this,heat,ms);
         TraceState(ms,m,heat);
     }
 }
+
 
