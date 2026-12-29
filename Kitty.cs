@@ -6,7 +6,12 @@ using System.Runtime.InteropServices;
 using System.IO;
 
 partial class Kitty : Form {
-    static string[] modes={"打卡上班","咖啡时间","打开风扇","全力散热","紧急灭火","整理内存","接收快递","检查网线","网络恢复","踩车发电","接通电源","搬运副本","清运垃圾","收工下班","品咖啡","修收音机","散步","","","","","","蓄力","跳跃","午睡"};
+    static readonly string[] modes={
+        "到岗啦！","喝一小口～","呼呼呼～","胡须飞啦！","灭火喵出动",
+        "箱子压喵啦","快递来咯","网跑哪啦？","又连上啦","蹬蹬蹬！",
+        "来电啦！","一变二！","垃圾车嘟嘟","下班喽～","眯一小会",
+        "沙沙…喂？","巡逻去～","","","","","","蹲好啦","咻～","呼噜呼噜…"
+    };
     Sensors sensors=new Sensors();
     int frame,hold,scale=3;
     readonly Behavior brain=new Behavior();
@@ -89,6 +94,7 @@ partial class Kitty : Form {
         finally{busy=false;}
     }
 }
+
 
 
 

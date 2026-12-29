@@ -17,6 +17,20 @@ partial class Kitty {
         passed++;
     }
     static void CheckRules(){
+        Expect(Caption(2,1)=="呼呼呼～","fan caption");
+        Expect(Caption(3,3)=="滴答滴答～","rain caption");
+        Expect(Caption(3,4)=="雪落鼻尖啦","snow caption");
+        Expect(Caption(4,4)==modes[4],"fire caption");
+        using(var image=new Bitmap(360,100))
+        using(var g=Graphics.FromImage(image)){
+            for(int z=2;z<=5;z++){
+                using(var font=new Font("Microsoft YaHei UI",15*z/4f,FontStyle.Bold,GraphicsUnit.Pixel)){
+                    foreach(string line in modes){
+                        if(line.Length>0)Expect(g.MeasureString("CPU 100%  "+line,font).Width<=43*z,line);
+                    }
+                }
+            }
+        }
         var b=new Behavior();
         b.Update(new Sample{cpu=100,pulse=12},29999);
         Expect(b.Mode(29999,true)==0,"startup");
@@ -79,5 +93,6 @@ partial class Kitty {
         }
     }
 }
+
 
 

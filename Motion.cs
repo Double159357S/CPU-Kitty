@@ -32,18 +32,23 @@ partial class Kitty {
         weather.Dispose();
         base.OnFormClosed(e);
     }
+    static string Caption(int m,int heat){
+        if(m==3 && heat==3)return "滴答滴答～";
+        if(m==3 && heat==4)return "雪落鼻尖啦";
+        return modes[m];
+    }
     void Animate(){
         brain.current.quiet=Sensors.IdleMilliseconds();
         long ms=time.ElapsedMilliseconds;
         int m=closing?13:brain.Mode(ms,roam.Checked),lift=0;
         int heat=(m==2 || m==3 || m==4)?brain.heat:0;
-        string label=m==4?"灭火降雪":heat==3?"降雨散热":heat==4?"降雪散热":modes[m];
+        string label=Caption(m,heat);
         if(m!=1)jump=0;
         if(jump>0){
             int t=12-jump--;
             m=t<2||t>9?22:23;
             lift=m==23?(int)(scale*23*(t-1)*(10-t)/20.25):0;
-            label="跳一跳";
+            label=modes[m];
         }else if(m==16){
             if(!dragging && !ContextMenuStrip.Visible){
                 var a=Screen.FromControl(this).WorkingArea;
@@ -59,5 +64,6 @@ partial class Kitty {
         TraceState(ms,m,heat);
     }
 }
+
 
 
