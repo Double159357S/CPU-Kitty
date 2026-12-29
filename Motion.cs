@@ -23,7 +23,7 @@ partial class Kitty {
             if(e.Button!=MouseButtons.Left)return;
             dragging=false;
             if(moved){ResizePet();SavePosition();}
-            else if(time.ElapsedMilliseconds>=30000 && brain.Mode(time.ElapsedMilliseconds,false)==1)jump=12;
+            else if(brain.Mode(time.ElapsedMilliseconds,false)==1)jump=12;
         };
         roam.CheckedChanged+=(o,e)=>{SavePosition();};
     }
@@ -64,6 +64,3 @@ partial class Kitty {
         TraceState(ms,m,heat);
     }
 }
-
-
-

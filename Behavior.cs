@@ -6,6 +6,7 @@ struct Sample {
 }
 
 class Behavior {
+    const int StartupMs=5000;
     public Sample current;
     public int heat;
     static readonly int[] limits={0,50,70,85,95};
@@ -13,7 +14,7 @@ class Behavior {
     long expires, hotSince=-1, recovery=-1;
     int peak,firstPose;
     void TrackEffort(long ms){
-        if(ms<30000)return;
+        if(ms<StartupMs)return;
         if(heat>0){
             recovery=-1;
             if(hotSince<0)hotSince=ms;
@@ -42,13 +43,13 @@ class Behavior {
         while(heat<4 && sample.cpu>=limits[heat+1])heat++;
         while(heat>0 && sample.cpu<limits[heat]-4)heat--;
         TrackEffort(ms);
-        if(ms>=30000 && sample.pulse!=0){
+        if(ms>=StartupMs && sample.pulse!=0){
             eventMode=sample.pulse;
             expires=ms+3000;
         }
     }
     public int Mode(long ms,bool roam){
-        if(ms<30000)return 0;
+        if(ms<StartupMs)return 0;
         if(current.cpu>=99)return 4;
         if(heat>=3)return 3;
         if(ms<expires)return eventMode;
@@ -65,5 +66,3 @@ class Behavior {
         return current.cpu>=25?15:1;
     }
 }
-
-

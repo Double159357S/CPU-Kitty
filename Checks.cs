@@ -67,11 +67,11 @@ partial class Kitty {
         Expect(effort.Mode(47400,true)==1,"brief warm spike");
         for(int i=0;i<16;i++)Expect(Array.IndexOf(drink,i)>=0,"coffee frame "+i);
         var b=new Behavior();
-        b.Update(new Sample{cpu=100,pulse=12},29999);
-        Expect(b.Mode(29999,true)==0,"startup");
-        Expect(b.Mode(30000,true)==4,"deadline");
-        b.Update(new Sample(),30000);
-        Expect(b.Mode(30000,true)==1,"discard startup pulse");
+        b.Update(new Sample{cpu=100,pulse=12},4999);
+        Expect(b.Mode(4999,true)==0,"startup");
+        Expect(b.Mode(5000,true)==4,"deadline");
+        b.Update(new Sample(),5000);
+        Expect(b.Mode(5000,true)==1,"discard startup pulse");
         int[] levels={49,50,69,70,84,85,94,95,100,91,90,80,65,45};
         int[] expected={0,1,1,2,2,3,3,4,4,4,3,2,1,0};
         for(int i=0;i<levels.Length;i++){
@@ -129,9 +129,3 @@ partial class Kitty {
         }
     }
 }
-
-
-
-
-
-
