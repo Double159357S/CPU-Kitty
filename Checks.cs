@@ -31,6 +31,19 @@ partial class Kitty {
                 }
             }
         }
+        var effort=new Behavior();
+        effort.Update(new Sample{cpu=96},31000);
+        effort.Update(new Sample{cpu=9},32500);
+        int[] times={0,1700,3150,4550,5700,6800};
+        for(int k=0;k<times.Length;k++)
+            Expect(effort.Mode(32500+times[k],true)==(k==5?1:25+k),"recovery "+k);
+        effort.Update(new Sample{cpu=95},42000);
+        effort.Update(new Sample(),43000);
+        effort.Update(new Sample{cpu=80},46200);
+        Expect(effort.Mode(46200,true)==3,"fan interrupts drink");
+        effort.Update(new Sample(),47400);
+        Expect(effort.Mode(47400,true)==1,"brief warm spike");
+        for(int i=0;i<16;i++)Expect(Array.IndexOf(drink,i)>=0,"coffee frame "+i);
         var b=new Behavior();
         b.Update(new Sample{cpu=100,pulse=12},29999);
         Expect(b.Mode(29999,true)==0,"startup");
@@ -58,6 +71,7 @@ partial class Kitty {
             b.Update(inputs[i],50000);
             Expect(b.Mode(50000,true)==modesExpected[i],"input "+i);
         }
+        b.Update(new Sample{quiet=30000},51000);
         b.Update(new Sample{quiet=30000},60000);
         Expect(b.Mode(60000,false)==1,"pinned");
         b.current.quiet=119999;
@@ -93,6 +107,8 @@ partial class Kitty {
         }
     }
 }
+
+
 
 
 
