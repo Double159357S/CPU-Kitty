@@ -1,0 +1,25 @@
+name: macOS
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'macOS/**'
+      - '*.png'
+      - '.github/workflows/macos.yml'
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: macos-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+      - run: swiftc macOS/Behavior.swift macOS/Checks.swift -o /tmp/checks && /tmp/checks
+      - if: hashFiles('macOS/build.command') != ''
+        run: bash macOS/build.command
+      - if: hashFiles('macOS/build.command') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: CPU-Kitty-macOS
+          path: build/CPU-Kitty-macOS.zip
+          if-no-files-found: error
