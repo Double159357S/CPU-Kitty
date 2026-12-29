@@ -122,6 +122,28 @@ partial class Kitty {
         using(var test=new Kitty()){
             test.loop.Stop();
             try{
+                test.path=Path.GetTempFileName();
+                try{
+                    test.roam.Checked=true;
+                    var left=System.Windows.Forms.MouseButtons.Left;
+                    test.OnMouseDown(new System.Windows.Forms.MouseEventArgs(left,1,10,10,0));
+                    test.OnMouseMove(new System.Windows.Forms.MouseEventArgs(left,0,20,10,0));
+                    test.OnMouseUp(new System.Windows.Forms.MouseEventArgs(left,1,20,10,0));
+                    Expect(test.roam.Checked && File.ReadAllLines(test.path)[3]=="True","drag keeps roaming enabled");
+                    int x=test.Left;
+                    test.Animate(19999,19999);
+                    Expect(test.Left==x,"before patrol");
+                    test.Animate(20000,20000);
+                    Expect(test.Left!=x,"patrol starts at 20s");
+                    x=test.Left;
+                    test.Animate(21000,0);
+                    Expect(test.Left==x,"input stops patrol");
+                    test.Animate(81000,60000);
+                    Expect(test.Left==x && test.lastPose==14,"rest after patrol");
+                    test.roam.Checked=false;
+                    test.Animate(90000,25000);
+                    Expect(test.Left==x,"manual pin");
+                }finally{File.Delete(test.path);}
                 for(int i=1;i<=4;i++){
                     test.weather.PaintEffect(test,i,1000*i);
                     Expect(test.weather.Visible,"weather window "+i);
@@ -144,4 +166,5 @@ partial class Kitty {
         }
     }
 }
+
 

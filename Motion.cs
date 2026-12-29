@@ -16,7 +16,7 @@ partial class Kitty {
             if(!dragging || e.Button!=MouseButtons.Left)return;
             int dx=e.X-drag.X,dy=e.Y-drag.Y;
             if(!moved && Math.Abs(dx)+Math.Abs(dy)<5)return;
-            moved=true;roam.Checked=false;
+            moved=true;
             Location=new Point(Left+dx,Top+dy);
         };
         MouseUp+=(o,e)=>{
@@ -38,8 +38,10 @@ partial class Kitty {
         return modes[m];
     }
     void Animate(){
-        brain.current.quiet=Sensors.IdleMilliseconds();
-        long ms=time.ElapsedMilliseconds;
+        Animate(time.ElapsedMilliseconds,Sensors.IdleMilliseconds());
+    }
+    void Animate(long ms,uint quiet){
+        brain.current.quiet=quiet;
         int m=closing?13:brain.Mode(ms,roam.Checked),lift=0;
         int heat=(m==2 || m==3 || m==4)?brain.heat:0;
         string label=Caption(m,heat);
@@ -61,6 +63,7 @@ partial class Kitty {
         }
         Render(m,m==0?label:"CPU "+brain.current.cpu+"%  "+label,lift);
         weather.PaintEffect(this,heat,ms);
-        TraceState(ms,m,heat);
+        TraceState(ms,m>=16 && m<=21?16:m,heat);
     }
 }
+
