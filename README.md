@@ -1,8 +1,8 @@
 <div align="center">
   <h1>CPU Kitty · 桌面机修猫</h1>
   <p><strong>你的 CPU 一忙，它就得放下咖啡。</strong></p>
-  <p>一只住在 Windows 桌面上的橘白猫，会看电脑负载换动作，也会趁你离开时打个盹。</p>
-  <p><a href="https://github.com/Double159357S/CPU-Kitty/releases/latest">下载 Windows 版</a> · <a href="./Direction.mp4">观看 MP4 原片</a> · <a href="#什么时候换动作">动作说明</a></p>
+  <p>一只住在桌面上的橘白猫，会看电脑负载换动作，也会趁你离开时打个盹。</p>
+  <p><a href="https://github.com/Double159357S/CPU-Kitty/releases/latest">下载 Windows 版</a> · <a href="./macOS/">macOS 源码与构建</a> · <a href="./Direction.mp4">观看 MP4 原片</a> · <a href="#什么时候换动作">动作说明</a></p>
   <a href="./Direction.mp4"><img src="./docs/demo.webp" width="800" alt="小猫放下咖啡，朝屏幕中央吹风，随后下雨、飘雪，小猫站起来灭火" /></a>
   <br />
   <sub>17 秒循环演示 · CPU 占用为模拟数据 · 点击画面查看 MP4</sub>
@@ -15,6 +15,10 @@ CPU 占用一到 50%，小猫就举起风扇。你把它拖到屏幕哪一边，
 平时看它手里拿着什么，也能猜到电脑在忙什么。断网时，它会掏出一截网线。内存快满了，纸箱能把它埋到只剩一双眼睛。你要是两分钟没碰键盘鼠标，又没什么急活，它就蜷起来睡了。
 
 ## 开始使用
+
+**macOS 12 及以上** · [Mac 版构建说明](./macOS/) · [下载项目源码](https://github.com/Double159357S/CPU-Kitty/archive/refs/heads/main.zip)。目前提供源码，尚未在 Mac 上验证。
+
+**Windows**
 
 从 [Releases](../../releases/latest) 下载 CPU-Kitty.zip，解压后双击 CPU Kitty.exe。适用于装有 .NET Framework 4.8 的 64 位 Windows 10 / 11。
 
