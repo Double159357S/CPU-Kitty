@@ -17,6 +17,10 @@ partial class Kitty {
         passed++;
     }
     static void CheckRules(){
+        Expect(CpuUtility.Normalize(49.5)==50,"CPU rounding");
+        Expect(CpuUtility.Normalize(124)==100,"CPU boost");
+        Expect(CpuUtility.Normalize(0)==0,"CPU idle");
+        Expect(CpuUtility.Normalize(double.NaN)==null,"CPU fallback");
         Expect(Caption(2,1)=="呼呼呼～","fan caption");
         Expect(Caption(3,3)=="滴答滴答～","rain caption");
         Expect(Caption(3,4)=="雪落鼻尖啦","snow caption");
@@ -174,6 +178,7 @@ partial class Kitty {
         }
     }
 }
+
 
 
 

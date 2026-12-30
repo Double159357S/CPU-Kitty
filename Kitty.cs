@@ -46,7 +46,7 @@ partial class Kitty : Form {
                 }
                 b.Save("preview.png");
             }
-            File.WriteAllText("check.log",passed+" checks OK. CPU "+status.cpu+" RAM "+s.ram+" Network "+status.network);
+            File.WriteAllText("check.log",passed+" checks OK. CPU "+status.cpu+" RAM "+s.ram+" Network "+status.network+" Source "+(s.usingUtility?"Processor Utility":"GetSystemTimes"));
             return;
         }
         trace=args.Length>0 && args[0]=="--trace";
@@ -102,14 +102,9 @@ partial class Kitty : Form {
             stats=String.Format("CPU {0}%   RAM {1}%   网络 {2}",next.cpu,next.ram,next.network);
             brain.Update(next,time.ElapsedMilliseconds);
         }catch(Exception ex){stats=ex.Message;}
-        finally{busy=false;}
+        finally{
+            busy=false;
+            if(!IsDisposed && ContextMenuStrip.Visible)ContextMenuStrip.Items[0].Text=stats;
+        }
     }
 }
-
-
-
-
-
-
-
-

@@ -16,6 +16,8 @@ class Sensors {
     uint clipboard=GetClipboardSequenceNumber();
     readonly Connection connection=new Connection();
     bool? plug;
+    readonly CpuUtility utility=new CpuUtility();
+    public bool usingUtility;
     public int cpu,ram;
     [StructLayout(LayoutKind.Sequential)] struct Input {public uint size,time;}
     [DllImport("user32")] static extern bool GetLastInputInfo(ref Input info);
@@ -30,6 +32,9 @@ class Sensors {
             if(total>0 && delta>0) cpu=(int)Math.Min(100,Math.Max(0,100*(delta-i+idle)/delta));
             idle=i; total=k+u;
         }
+        int? measured=utility.Read();
+        usingUtility=measured.HasValue;
+        cpu=measured??cpu;
         Memory m=new Memory();m.size=(uint)Marshal.SizeOf(m);
         if(GlobalMemoryStatusEx(ref m))ram=(int)m.load;
         var power=SystemInformation.PowerStatus;
@@ -48,5 +53,6 @@ class Sensors {
         return sample;
     }
 }
+
 
 

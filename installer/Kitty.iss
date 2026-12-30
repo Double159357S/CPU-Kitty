@@ -1,7 +1,7 @@
 ﻿[Setup]
 AppId=Double159357S.CPUKitty
 AppName=CPU Kitty
-AppVersion=0.4.0
+AppVersion=0.4.1
 AppPublisher=Double159357S
 AppPublisherURL=https://github.com/Double159357S/CPU-Kitty
 DefaultDirName={localappdata}\Programs\CPU Kitty
