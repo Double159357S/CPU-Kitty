@@ -2,7 +2,7 @@
   <h1>CPU Kitty · 桌面机修猫</h1>
   <p><strong>你的 CPU 一忙，它就得放下咖啡。</strong></p>
   <p>一只住在桌面上的橘白猫，会看电脑负载换动作，也会趁你离开时打个盹。</p>
-  <p><a href="https://github.com/Double159357S/CPU-Kitty/releases/latest">下载 Windows 版</a> · <a href="./macOS/">macOS 源码与构建</a> · <a href="./Direction.mp4">观看 MP4 原片</a> · <a href="#什么时候换动作">动作说明</a></p>
+  <p><a href="https://raw.githubusercontent.com/Double159357S/CPU-Kitty/main/CPU-Kitty-Setup.exe">下载 Windows 版</a> · <a href="./macOS/">macOS 源码与构建</a> · <a href="./Direction.mp4">观看 MP4 原片</a> · <a href="#什么时候换动作">动作说明</a></p>
   <a href="./Direction.mp4"><img src="./docs/demo.webp" width="800" alt="小猫放下咖啡，朝屏幕中央吹风，随后下雨、飘雪，小猫站起来灭火" /></a>
   <br />
   <sub>17 秒循环演示 · CPU 占用为模拟数据 · 点击画面查看 MP4</sub>
@@ -20,7 +20,7 @@ CPU 占用一到 50%，小猫就举起风扇。你把它拖到屏幕哪一边，
 
 **Windows**
 
-从 [Releases](../../releases/latest) 下载 CPU-Kitty.zip，解压后双击 CPU Kitty.exe。适用于装有 .NET Framework 4.8 的 64 位 Windows 10 / 11。
+下载 [CPU-Kitty-Setup.exe](https://raw.githubusercontent.com/Double159357S/CPU-Kitty/main/CPU-Kitty-Setup.exe)，双击后选择安装目录。安装向导会创建桌面和开始菜单快捷方式。可在系统的「已安装的应用」中卸载。安装包未签名。适用于装有 .NET Framework 4.8 的 64 位 Windows 10 / 11。
 
 打开程序后，机修猫会打卡 5 秒。之后自动换动作。右键查看实时数据、调整大小或退出。拖动只调整位置。要让小猫留在原地，右键取消勾选「沿屏幕底边散步」。
 

@@ -3,6 +3,7 @@
 <plist version="1.0">
 <dict>
     <key>CFBundleIdentifier</key><string>com.double159357s.cpukitty</string>
+    <key>CFBundleIconFile</key><string>Kitty.icns</string>
     <key>CFBundleName</key><string>CPU Kitty</string>
     <key>CFBundleExecutable</key><string>CPU Kitty</string>
     <key>CFBundlePackageType</key><string>APPL</string>
@@ -13,3 +14,4 @@
     <key>NSHighResolutionCapable</key><true/>
 </dict>
 </plist>
+

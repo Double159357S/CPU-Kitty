@@ -16,6 +16,13 @@ mkdir -p "$app/Contents/MacOS" "$app/Contents/Resources"
 cp macOS/Info.plist "$app/Contents/"
 plutil -lint "$app/Contents/Info.plist"
 cp kitty.png cooling.png tools.png sip.png walk.png "$app/Contents/Resources/"
+icons="$stage/Kitty.iconset"
+mkdir "$icons"
+for size in 16 32 128 256 512; do
+    sips -z "$size" "$size" installer/icon.png --out "$icons/icon_${size}x${size}.png" >/dev/null
+    sips -z "$((size*2))" "$((size*2))" installer/icon.png --out "$icons/icon_${size}x${size}@2x.png" >/dev/null
+done
+iconutil -c icns "$icons" -o "$app/Contents/Resources/Kitty.icns"
 xcrun swiftc -swift-version 5 macOS/{Behavior,Checks}.swift -o "$stage/checks"
 "$stage/checks"
 sdk="$(xcrun --sdk macosx --show-sdk-path)"

@@ -4,9 +4,10 @@
 
 ## 在 Mac 上构建
 
-1. 解压项目源码。保留 macOS 文件夹旁边的五张 PNG 图集。
+1. 解压项目源码。保留根目录五张 PNG 图集和 installer 文件夹。
 2. 首次使用时在终端运行 `xcode-select --install`，安装 Apple 命令行工具。已有 Xcode 或命令行工具可跳过。
-3. 双击 `macOS/build.command`，或在项目根目录运行下面的命令。
+3. 要选择安装位置并创建桌面替身，请运行 `bash macOS/install.command`。首次安装可能需要允许终端控制 Finder。
+4. 只想构建应用时，双击 `macOS/build.command`，或在项目根目录运行下面的命令。
 
 ```bash
 bash macOS/build.command
@@ -35,3 +36,4 @@ bash macOS/build.command
 - 在菜单栏退出，确认小猫和天气层同时消失。
 
 `ci/macos.yml.example` 是 GitHub Actions 构建示例，未启用。
+
